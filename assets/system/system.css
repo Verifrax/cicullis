@@ -1,0 +1,279 @@
+/*
+ * VERIFRAX system: a host page's place inside the one 3D world, and the look of every host instrument.
+ * Form only. Colours are the surface tokens; the four state colours are the ones the proof journey uses everywhere.
+ */
+.instrument {
+  --bg: #05090f;
+  --panel: #0b1220;
+  --panel-2: #0e1626;
+  --border: #1b2840;
+  --text: #edf2f7;
+  --soft: #b6c2cf;
+  --dim: #8494aa;
+  --accent: #73d0ff;
+  --accent-2: #8ce1ff;
+  --code: #111823;
+  --proven: #5ee2a0;
+  --self: #f2c46d;
+  --none: #6f8099;
+  --failed: #ff6b6b;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  margin: 0 0 36px;
+}
+.instrument [hidden] { display: none !important; }
+.instrument button, .instrument textarea, .instrument input { font: inherit; color: inherit; }
+.instrument button, .instrument label.btn { cursor: pointer; }
+.instrument :focus-visible { outline: 2px solid var(--accent-2); outline-offset: 2px; border-radius: 6px; }
+.instrument .visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.instrument .mono { font-family: var(--mono); font-size: 13px; }
+.instrument .fine { margin: 12px 0 0; font-size: 14px; line-height: 1.45; color: var(--dim); }
+.instrument .fine code { font-size: 12.5px; }
+.instrument ol, .instrument ul { margin: 0; padding: 0; list-style: none; }
+
+/* ---------- the page lives inside the 3D world ----------
+ * One scene fills the whole window and has no frame: no box, no border, no corner. It is the scene of
+ * www.verifrax.net, drawn by the same module from the same signed snapshot, on every host.
+ * Everything else on the page floats in it. On a wide screen the page is a column on the left and the
+ * world has the rest. On a narrow one the page is the column, and a gap in it lets the world through
+ * between the action and the result.
+ * This stylesheet is linked only by a page that carries an instrument, so the rules for the shared
+ * shell below apply to that page alone. The shell's markup and order are untouched.
+ */
+.wrap {
+  --column: 520px;
+  position: relative; z-index: 0; max-width: none; margin: 0; pointer-events: none;
+  /* On a narrow screen the column is centred. */
+  padding: 40px max(clamp(18px, 4vw, 56px), calc((100% - var(--column)) / 2)) 72px;
+}
+/* Where the column is as wide as the screen, it starts below the projection badge that floats in the corner. */
+@media (max-width: 600px) { .wrap { padding-top: 58px; } }
+.wrap > * { max-width: var(--column); pointer-events: auto; }
+.wrap > .instrument { max-width: none; pointer-events: none; }
+.instrument > .system, .instrument > .instrument-grid, .instrument > .paid, .instrument > .audit, .instrument > .fine { max-width: var(--column); }
+.instrument .card, .instrument > .fine, .instrument > .audit, .instrument > .system { pointer-events: auto; }
+/* The shell's type, set for a column instead of a full page. Same words, same order. */
+.wrap h1 { margin: 12px 0 12px; font-size: clamp(38px, 4.6vw, 54px); }
+.wrap .lead { margin: 0 0 12px; font-size: clamp(17px, 1.5vw, 20px); line-height: 1.38; }
+.wrap .copy { margin: 0; font-size: 15px; }
+.wrap .rule { margin: 22px 0 24px; }
+/* What keeps the words readable over the world: a shade that belongs to the column and scrolls with it. */
+.wrap::before {
+  content: ""; position: absolute; z-index: -2; left: 0; top: 0; width: 100%; height: 460px; pointer-events: none;
+  background: linear-gradient(180deg, rgba(5, 9, 15, 0.94) 0%, rgba(5, 9, 15, 0.8) 66%, rgba(5, 9, 15, 0) 100%);
+}
+
+.instrument { --window-h: clamp(150px, 36vh, 360px); }
+.instrument-grid { display: grid; gap: 22px; grid-template-columns: minmax(0, 1fr); }
+.instrument-window { height: var(--window-h); pointer-events: none; scroll-margin-top: 0; }
+.instrument .card p { margin: 0; }
+.instrument .card p.fine, .instrument .card p.error { margin-top: 12px; }
+.instrument .instrument-lead { color: var(--soft); font-size: 15.5px; line-height: 1.42; }
+.instrument .controls { margin-top: 14px; display: grid; gap: 12px; }
+.instrument .controls:empty { display: none; }
+@media (min-width: 900px) {
+  .wrap { padding: 40px clamp(18px, 4vw, 56px) 72px; }
+  .wrap::before {
+    width: min(100%, 820px); height: 100%;
+    background: linear-gradient(90deg, rgba(5, 9, 15, 0.95) 0%, rgba(5, 9, 15, 0.86) 62%, rgba(5, 9, 15, 0) 100%);
+  }
+  .instrument-window { display: none; }
+  .instrument .result > :first-child { scroll-margin-top: 20px; }
+}
+
+/* ---------- the system: every host one step from every other ---------- */
+.instrument .system { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 18px; }
+.instrument .system a {
+  display: inline-flex; align-items: center; min-height: 30px; padding: 0 10px; border-radius: 999px;
+  border: 1px solid var(--border); background: rgba(11, 18, 32, 0.72);
+  font: 600 10.5px/1 var(--mono); letter-spacing: 0.1em; color: var(--soft); text-decoration: none;
+}
+.instrument .system a:hover { border-color: var(--accent); color: var(--text); }
+.instrument .system a[aria-current="page"] { background: var(--accent); border-color: var(--accent); color: #04131f; }
+
+/* ---------- the world: fixed to the window, behind the page, frameless ---------- */
+.instrument .world { position: fixed; z-index: -4; left: 0; top: 0; width: 100vw; height: 100vh; height: 100dvh; display: block; border: 0; touch-action: pan-y; pointer-events: auto; }
+/* Keyboard focus on the world is shown as a line along the foot of the window, not as a ring: a ring here would be a frame. */
+.instrument .world:focus-visible { outline: 0; border-radius: 0; box-shadow: inset 0 -3px 0 var(--accent-2); }
+.instrument .labels { position: fixed; z-index: -1; inset: 0; overflow: hidden; pointer-events: none; transition: opacity 0.2s; }
+.instrument .labels[data-covered="true"] { opacity: 0; }
+.instrument .labels[data-covered="true"] .l3d { pointer-events: none; }
+.instrument .l3d {
+  position: absolute; left: 0; top: 0; padding: 3px 7px; border: 1px solid transparent; border-radius: 6px;
+  background: rgba(5, 9, 15, 0.62); color: var(--soft); font: 600 10.5px/1.2 var(--mono); letter-spacing: 0.09em;
+  white-space: nowrap; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 0.2s, visibility 0.2s;
+  will-change: transform;
+}
+.instrument .l3d.on { opacity: 1; visibility: visible; pointer-events: auto; }
+.instrument .l3d.sel { color: #fff; border-color: rgba(255, 255, 255, 0.7); }
+.instrument .l3d-front_gate { color: var(--accent-2); border-color: rgba(115, 208, 255, 0.35); }
+.instrument .l3d-stage { font-size: 9.5px; }
+.instrument .l3d-stage[data-state="proven"] { color: var(--proven); border-color: rgba(94, 226, 160, 0.5); }
+.instrument .l3d-stage[data-state="self"] { color: var(--self); border-color: rgba(242, 196, 109, 0.5); }
+.instrument .l3d-stage[data-state="failed"] { color: var(--failed); border-color: rgba(255, 107, 107, 0.6); }
+.instrument .l3d-stage[data-state="none"] { color: var(--none); }
+
+/* Without WebGL the same layout is drawn flat, in the same place and just as frameless. */
+.instrument .plan { position: fixed; z-index: -4; inset: 0; display: flex; flex-direction: column; justify-content: center; padding: 8px; pointer-events: auto; }
+.instrument .plan svg { flex: 1 1 auto; min-height: 0; width: 100%; }
+.instrument .plan text { font: 600 0.62px var(--mono); fill: var(--soft); letter-spacing: 0.04px; text-anchor: middle; }
+.instrument .plan .p-ring { fill: none; stroke: rgba(115, 208, 255, 0.16); stroke-width: 0.04; }
+.instrument .plan .p-rail { stroke: rgba(140, 225, 255, 0.35); stroke-width: 0.05; }
+.instrument .plan .p-unit { fill: #0e1a2c; stroke: var(--accent); stroke-width: 0.07; cursor: pointer; }
+.instrument .plan .p-unit.sel { stroke: #fff; stroke-width: 0.14; }
+.instrument .plan .p-small { stroke-width: 0.05; stroke: rgba(115, 208, 255, 0.55); }
+.instrument .plan .p-stage { fill: none; stroke: #2a3a52; stroke-width: 0.12; cursor: pointer; }
+.instrument .plan .p-stage[data-state="proven"] { stroke: var(--proven); fill: rgba(94, 226, 160, 0.35); }
+.instrument .plan .p-stage[data-state="self"] { stroke: var(--self); fill: rgba(242, 196, 109, 0.25); }
+.instrument .plan .p-stage[data-state="failed"] { stroke: var(--failed); fill: rgba(255, 107, 107, 0.3); }
+.instrument .plan .p-stage[data-state="none"] { stroke: var(--none); }
+.instrument .plan[data-mode="BLOCKED_PROJECTION"] .p-unit { fill: none; stroke: var(--dim); }
+.instrument .plan-caption { flex: 0 0 auto; margin: 0 0 4px; text-align: center; font: 10px/1.4 var(--mono); color: var(--dim); letter-spacing: 0.08em; }
+
+.instrument .mode {
+  position: fixed; z-index: 5; top: calc(env(safe-area-inset-top, 0px) + 12px); right: 14px; pointer-events: auto;
+  display: inline-flex; align-items: center; gap: 8px; min-height: 34px; padding: 0 12px; border-radius: 999px;
+  border: 1px solid var(--border); background: rgba(11, 18, 32, 0.82); font: 600 10.5px/1 var(--mono); letter-spacing: 0.12em; color: var(--soft);
+}
+.instrument .mode-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--dim); }
+.instrument .mode[data-mode="FULL_OBSERVATORY"] .mode-dot { background: var(--proven); box-shadow: 0 0 10px var(--proven); }
+.instrument .mode[data-mode="SAFE_PROJECTION"] .mode-dot { background: var(--self); }
+.instrument .mode[data-mode="BLOCKED_PROJECTION"] .mode-dot { background: var(--failed); }
+.instrument .mode[data-mode="SAFE_PROJECTION"] { border-color: rgba(242, 196, 109, 0.45); }
+.instrument .mode[data-mode="BLOCKED_PROJECTION"] { border-color: rgba(255, 107, 107, 0.55); color: #ffd3d3; }
+
+.instrument .inspector {
+  position: fixed; z-index: 5; right: 14px; bottom: calc(env(safe-area-inset-bottom, 0px) + 14px); width: min(400px, calc(100vw - 28px));
+  padding: 14px 44px 14px 16px; pointer-events: auto;
+  border: 1px solid var(--border); border-radius: 16px; background: rgba(11, 18, 32, 0.94); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+}
+.instrument .inspector h3 { margin: 2px 0 0; font: 650 19px/1.2 var(--sans); letter-spacing: -0.01em; overflow-wrap: anywhere; }
+.instrument .inspector p { margin: 6px 0 0; font-size: 14.5px; line-height: 1.4; color: var(--soft); }
+.instrument .tag { margin: 0; font: 600 10px/1.2 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); }
+.instrument .inspector-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 8px; }
+.instrument .inspector-actions:empty { display: none; }
+.instrument .x {
+  position: absolute; top: 6px; right: 6px; width: 40px; height: 40px; border: 0; border-radius: 50%; background: transparent;
+  color: var(--soft); font: 400 24px/1 var(--sans);
+}
+.instrument .x:hover { color: #fff; background: rgba(255, 255, 255, 0.06); }
+
+/* ---------- controls ---------- */
+.instrument .btn {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 20px; border-radius: 14px;
+  border: 1px solid transparent; font: 650 16px/1 var(--sans); text-decoration: none; white-space: nowrap;
+  transition: transform 0.08s, background 0.15s, border-color 0.15s;
+}
+.instrument .btn:active { transform: translateY(1px); }
+.instrument .btn.primary { background: var(--accent); color: #04131f; }
+.instrument .btn.primary:hover { background: var(--accent-2); }
+.instrument .btn.ghost { background: rgba(11, 18, 32, 0.72); border-color: rgba(115, 208, 255, 0.5); color: var(--accent-2); }
+.instrument .btn.ghost:hover { border-color: var(--accent-2); }
+.instrument .btn.small { min-height: 38px; padding: 0 14px; border-radius: 11px; font-size: 14px; }
+.instrument .btn[disabled] { opacity: 0.5; cursor: default; }
+.instrument .visually-hidden:focus-visible + .btn { outline: 2px solid var(--accent-2); outline-offset: 2px; }
+.instrument .pick { display: flex; flex-wrap: wrap; gap: 10px; }
+
+.instrument .field { display: grid; gap: 6px; }
+.instrument .field label { font: 600 10.5px/1.4 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--dim); }
+.instrument textarea, .instrument input[type="text"], .instrument input[type="search"], .instrument input[type="email"], .instrument select {
+  display: block; width: 100%; min-height: 44px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border);
+  background: var(--code); color: var(--text); font: 14px/1.4 var(--sans);
+}
+.instrument textarea { resize: vertical; font: 12.5px/1.45 var(--mono); }
+.instrument textarea:focus, .instrument input:focus, .instrument select:focus { border-color: var(--accent); outline: none; }
+body.dragging .instrument-in { border-color: var(--accent-2); }
+
+/* A register: the host's own records, searchable. */
+.instrument .register { display: grid; gap: 8px; }
+.instrument .register-count { font: 600 10.5px/1.4 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--dim); }
+.instrument .register-list { display: grid; gap: 6px; }
+.instrument .register-item, .instrument .register-more {
+  display: grid; gap: 2px; width: 100%; padding: 9px 12px; border-radius: 12px; border: 1px solid var(--border);
+  background: rgba(14, 22, 38, 0.8); text-align: left;
+}
+.instrument .register-item:hover, .instrument .register-more:hover { border-color: var(--accent); }
+.instrument .register-item b { font: 650 14.5px/1.3 var(--sans); color: var(--text); overflow-wrap: anywhere; }
+.instrument .register-item span { font-size: 13px; line-height: 1.35; color: var(--dim); overflow-wrap: anywhere; }
+.instrument .register-more { font: 600 11px/1.6 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent-2); }
+
+/* Progress is drawn along the bottom edge of the card and takes no room. */
+.instrument-in { position: relative; overflow: hidden; }
+.instrument .progress-bar { position: absolute; left: 0; bottom: 0; height: 3px; width: 0; background: var(--accent); transition: width 0.12s linear; }
+.instrument .error { margin: 12px 0 0; padding: 10px 12px; border-radius: 11px; border: 1px solid rgba(255, 107, 107, 0.5); background: rgba(255, 107, 107, 0.09); font-size: 14px; color: #ffd3d3; }
+
+/* ---------- the result ---------- */
+.instrument .result { display: grid; gap: 14px; }
+.instrument .verdict { padding: 14px 16px; border-radius: 16px; border: 1px solid var(--border); background: var(--panel-2); }
+.instrument .verdict-kicker { font: 600 10px/1.2 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--dim); }
+.instrument .verdict-word { margin: 4px 0 0; font: 700 28px/1.05 var(--mono); letter-spacing: 0.02em; color: var(--text); overflow-wrap: anywhere; }
+.instrument .verdict-line { margin: 8px 0 0; font-size: 15.5px; line-height: 1.4; color: var(--text); }
+.instrument .verdict[data-tone="proven"] { border-color: rgba(94, 226, 160, 0.55); }
+.instrument .verdict[data-tone="proven"] .verdict-word { color: var(--proven); }
+.instrument .verdict[data-tone="self"] { border-color: rgba(242, 196, 109, 0.5); }
+.instrument .verdict[data-tone="self"] .verdict-word { color: var(--self); }
+.instrument .verdict[data-tone="failed"] { border-color: rgba(255, 107, 107, 0.6); }
+.instrument .verdict[data-tone="failed"] .verdict-word { color: var(--failed); }
+
+.instrument .facts { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 0; font-size: 14px; }
+.instrument .facts dt { font: 600 10.5px/1.7 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--dim); }
+.instrument .facts dd { margin: 0; color: var(--soft); overflow-wrap: anywhere; }
+.instrument .facts dd a { color: var(--accent-2); }
+
+/* Rows of a measurement or a listing: a state dot, a name, a value. */
+.instrument .rows { border-top: 1px solid var(--border); }
+.instrument .rows li { display: grid; grid-template-columns: 14px minmax(0, 1fr) auto; gap: 0 10px; align-items: baseline; padding: 8px 0; border-bottom: 1px solid var(--border); }
+.instrument .rows .dot { width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--none); align-self: center; }
+.instrument .rows li[data-state="proven"] .dot { background: var(--proven); border-color: var(--proven); }
+.instrument .rows li[data-state="self"] .dot { background: var(--self); border-color: var(--self); }
+.instrument .rows li[data-state="failed"] .dot { background: var(--failed); border-color: var(--failed); }
+.instrument .rows b { font: 650 13px/1.4 var(--mono); letter-spacing: 0.04em; color: var(--text); overflow-wrap: anywhere; }
+.instrument .rows b a { color: inherit; }
+.instrument .rows .value { font: 600 11px/1.4 var(--mono); letter-spacing: 0.06em; color: var(--dim); white-space: nowrap; }
+.instrument .rows li[data-state="proven"] .value { color: var(--proven); }
+.instrument .rows li[data-state="self"] .value { color: var(--self); }
+.instrument .rows li[data-state="failed"] .value { color: var(--failed); }
+.instrument .rows .text { grid-column: 2 / -1; font-size: 13px; line-height: 1.35; color: var(--soft); overflow-wrap: anywhere; }
+
+.instrument .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.instrument details { margin-top: 14px; }
+.instrument summary { cursor: pointer; font: 650 11px/2 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--dim); }
+.instrument .code {
+  margin: 0; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border); background: var(--code); max-height: 340px;
+  font: 12.5px/1.55 var(--mono); color: #d7e3f0; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; tab-size: 2;
+}
+.instrument .prose { font-size: 15px; line-height: 1.5; color: var(--soft); overflow-wrap: anywhere; }
+.instrument .prose h3 { margin: 16px 0 6px; font: 650 16px/1.3 var(--sans); color: var(--text); }
+.instrument .prose h3:first-child { margin-top: 0; }
+.instrument .prose p { margin: 0 0 10px; }
+.instrument .prose ul { margin: 0 0 10px; padding-left: 18px; list-style: disc; }
+.instrument .prose a { color: var(--accent-2); }
+.instrument .prose code { font: 12.5px var(--mono); color: #d7e3f0; }
+
+/* ---------- the paid layer ---------- */
+.instrument .paid { margin-top: 22px; }
+.instrument .paid h2 { margin: 6px 0 8px; }
+.instrument .paid p { color: var(--soft); }
+.instrument .paid .pick { margin-top: 14px; }
+.instrument .paid-list { margin-top: 10px; display: grid; gap: 6px; }
+.instrument .paid-list a { color: var(--accent-2); font-size: 15px; }
+
+/* ---------- how this page checks itself ---------- */
+.instrument .audit { margin-top: 22px; }
+.instrument .audit > summary { font-size: 12px; }
+.instrument .checks { margin-top: 12px; }
+.instrument .checks li { position: relative; padding: 7px 0 7px 26px; border-bottom: 1px solid var(--border); font-size: 14px; line-height: 1.4; color: var(--soft); }
+.instrument .checks li::before { position: absolute; left: 2px; top: 7px; font: 700 13px/1.5 var(--mono); }
+.instrument .checks li[data-status="pass"]::before { content: "✓"; color: var(--proven); }
+.instrument .checks li[data-status="fail"]::before { content: "✕"; color: var(--failed); }
+.instrument .checks li[data-status="unknown"]::before, .instrument .checks li[data-status="skip"]::before { content: "?"; color: var(--self); }
+.instrument .checks li[data-status="fail"] { color: var(--text); }
+.instrument .checks small { display: block; margin-top: 3px; font: 12px/1.45 var(--mono); color: var(--dim); overflow-wrap: anywhere; }
+
+@media (max-width: 520px) {
+  .instrument .pick .btn { flex: 1 1 0; padding: 0 12px; }
+  .instrument .rows b { font-size: 12px; letter-spacing: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .instrument *, .instrument *::before, .instrument *::after { transition: none !important; }
+}

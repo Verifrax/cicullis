@@ -1,0 +1,24 @@
+{
+  "schema": "verifrax.host-records.v1",
+  "rule": "Byte-identical copies of files of this repository, placed where the page can read them. Change the source, then copy again.",
+  "files": [
+    {
+      "path": "records/FAILURE_CODES.json",
+      "source": "FAILURE_CODES.json",
+      "sha256": "523cb19926d3ebad1dc1ac01d5bd2a240bf61c9d63b2cff7415f50e0d2ab00a3",
+      "bytes": 1128
+    },
+    {
+      "path": "records/default.profile",
+      "source": "profiles/default.profile",
+      "sha256": "c9e1d0dba15dda78e249dee71cc88f4c7117969c4cd3f424a8ffb6cddf2e88fd",
+      "bytes": 1529
+    },
+    {
+      "path": "records/action.yml",
+      "source": "action.yml",
+      "sha256": "d1fe22a5361aea38dcae6b42dcf9b18e63e4a0ce163f6d1da201086306b3d917",
+      "bytes": 474
+    }
+  ]
+}

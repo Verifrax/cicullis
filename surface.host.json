@@ -17,5 +17,23 @@
     "Runtime": "https://corpiform.verifrax.net",
     "Archive": "https://sigillarium.verifrax.net",
     "Status": "https://status.verifrax.net"
+  },
+  "instrument": {
+    "markup": ".surface/host/instrument.html",
+    "stylesheets": [
+      "assets/system/system.css"
+    ],
+    "modules": [
+      "assets/instrument/host.js"
+    ],
+    "preload": [
+      "assets/system/system.js",
+      "assets/system/assets/proof.js",
+      "assets/system/assets/gate.js",
+      "assets/system/assets/layout.js",
+      "assets/system/assets/scene.js",
+      "assets/system/vendor/three.module.min.js"
+    ],
+    "contentSecurityPolicy": "default-src 'none'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; base-uri 'none'; form-action 'none'"
   }
 }

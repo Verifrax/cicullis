@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.verifrax.net/next/proof.schema.json",
+  "title": "verifrax.proof.v1",
+  "description": "A signed statement that the holder of a key sealed one exact file. The signature covers the canonical JSON of every field except `signature`: object keys sorted, no whitespace, scalars as JSON writes them.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "artifact", "claim", "signer", "verification", "signature"],
+  "properties": {
+    "schema": { "const": "verifrax.proof.v1" },
+    "artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sha256"],
+      "properties": {
+        "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$", "description": "SHA-256 of the file's bytes, lowercase hex." },
+        "bytes": { "type": "integer", "minimum": 0 },
+        "name": { "type": "string", "maxLength": 200 }
+      }
+    },
+    "claim": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "created_at"],
+      "properties": {
+        "type": { "type": "string", "minLength": 1 },
+        "created_at": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,3})?Z$", "description": "UTC time by the signer's own clock. Not independently established." },
+        "note": { "type": "string", "maxLength": 500 }
+      }
+    },
+    "signer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["alg", "public_key", "key_id"],
+      "properties": {
+        "alg": { "enum": ["Ed25519", "ECDSA-P256-SHA256"] },
+        "public_key": { "type": "string", "pattern": "^[A-Za-z0-9_-]{43}$|^[A-Za-z0-9_-]{87}$", "description": "Raw public key, base64url without padding: 32 bytes for Ed25519, 65 bytes (uncompressed point) for P-256." },
+        "key_id": { "type": "string", "pattern": "^[0-9a-f]{64}$", "description": "SHA-256 of the raw public key, lowercase hex." }
+      }
+    },
+    "verification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["reference"],
+      "properties": {
+        "reference": { "type": "string", "pattern": "^https://" },
+        "method": { "type": "string" }
+      }
+    },
+    "signature": { "type": "string", "pattern": "^[A-Za-z0-9_-]{86}$", "description": "64-byte signature, base64url without padding. For P-256 this is r followed by s." }
+  }
+}
