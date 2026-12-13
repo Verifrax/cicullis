@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 import json
 import html
+import re
 import sys
 from pathlib import Path
 
@@ -48,7 +49,47 @@ def ensure_asset(dest_dir: Path, css: str):
     asset_dir.mkdir(parents=True, exist_ok=True)
     (asset_dir / "surface.css").write_text(css, encoding="utf-8")
 
-def render(cfg, surface_sha):
+NO_INSTRUMENT = {"policy": "", "head": "", "body": ""}
+
+def instrument_parts(cfg, repo_root: Path):
+    """Host-owned instrument.
+
+    The shared tool template reserves an input block and an output block for a tool surface.
+    When surface.host.json names an instrument, its markup is placed where those blocks belong:
+    after the identity, role and boundary statements and before the system map.
+    Placement is form and stays here. The markup, the stylesheets and the modules are function
+    and stay owned by the host repository. A host without an instrument projects exactly as before.
+    """
+    spec = cfg.get("instrument")
+    if not spec:
+        return NO_INSTRUMENT
+    markup_path = repo_root / spec["markup"]
+    if not markup_path.is_file():
+        raise SystemExit(f"missing instrument markup: {markup_path}")
+    markup = markup_path.read_text(encoding="utf-8").rstrip("\n")
+    lowered = markup.lower()
+    for banned in ("<script", "<style", "<link", "<meta", "<base", "<iframe", "<object", "<embed", " style=", "javascript:"):
+        if banned in lowered:
+            raise SystemExit(f"instrument markup may not contain {banned!r}")
+    if re.search(r"\son[a-z]+\s*=", lowered):
+        raise SystemExit("instrument markup may not contain inline event handlers")
+    for key in ("stylesheets", "modules", "preload"):
+        for ref in spec.get(key, []):
+            if "://" in ref or ref.startswith("/") or ".." in ref.split("/"):
+                raise SystemExit(f"instrument file must be a relative path inside this repository: {ref}")
+            if not (repo_root / ref).is_file():
+                raise SystemExit(f"missing instrument file: {ref}")
+    policy = spec.get("contentSecurityPolicy", "")
+    head = "".join(f'  <link rel="stylesheet" href="{escape(ref)}">\n' for ref in spec.get("stylesheets", []))
+    head += "".join(f'  <link rel="modulepreload" href="{escape(ref)}">\n' for ref in spec.get("preload", []))
+    head += "".join(f'  <script type="module" src="{escape(ref)}"></script>\n' for ref in spec.get("modules", []))
+    return {
+        "policy": f'  <meta http-equiv="Content-Security-Policy" content="{escape(policy)}">\n' if policy else "",
+        "head": head,
+        "body": markup + "\n\n",
+    }
+
+def render(cfg, surface_sha, instrument=NO_INSTRUMENT):
     host = cfg["host"]
     host_class = cfg["hostClass"]
     title = cfg["title"]
@@ -70,11 +111,11 @@ def render(cfg, surface_sha):
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>{escape(title)}</title>
+{instrument["policy"]}  <title>{escape(title)}</title>
   <meta name="description" content="{escape(description)}">
   <link rel="canonical" href="{escape(host if host.endswith("/") else host + "/")}">
   <link rel="stylesheet" href="assets/surface.css">
-</head>
+{instrument["head"]}</head>
 <body>
   <main class="wrap">
     <div class="kicker">VERIFRAX / {escape(role)}</div>
@@ -83,7 +124,7 @@ def render(cfg, surface_sha):
     <p class="copy">{escape(ROOT_COPY[host_class])}</p>
     <div class="rule"></div>
 
-    <section class="grid two">
+{instrument["body"]}    <section class="grid two">
       <article class="card">
         <h2>System map</h2>
         <ul class="list">
@@ -144,9 +185,10 @@ def main():
 
     out_dir.mkdir(parents=True, exist_ok=True)
     ensure_asset(out_dir, css)
-    html_doc = render(cfg, surface_sha)
+    html_doc = render(cfg, surface_sha, instrument_parts(cfg, repo_root))
+    not_found = render(cfg, surface_sha).replace("<h1>", "<h1>404 — ", 1)
     (out_dir / "index.html").write_text(html_doc, encoding="utf-8")
-    (out_dir / "404.html").write_text(html_doc.replace("<h1>", "<h1>404 — ", 1), encoding="utf-8")
+    (out_dir / "404.html").write_text(not_found, encoding="utf-8")
 
 if __name__ == "__main__":
     main()

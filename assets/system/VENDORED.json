@@ -1,0 +1,80 @@
+{
+  "schema": "verifrax.vendored.v1",
+  "source_repository": "Verifrax/VERIFRAX-WWW",
+  "source_commit": "dc09284ed98c9f20979f2dc373d221f5d56e316f",
+  "rule": "Byte-identical copies of the world that www.verifrax.net draws. Change them there, then copy again and update this list.",
+  "files": [
+    {
+      "path": "assets/proof.js",
+      "source": "next/assets/proof.js",
+      "sha256": "f1198fd2525a7ebdf8df5a0f1366fccc21dedd5e57ab744aec7aee6136627ff1",
+      "bytes": 21313
+    },
+    {
+      "path": "assets/gate.js",
+      "source": "next/assets/gate.js",
+      "sha256": "84c66e26c30e673ff017bc9800c2b3e83c47414f0981ba4974b2e948e060d8ae",
+      "bytes": 9932
+    },
+    {
+      "path": "assets/layout.js",
+      "source": "next/assets/layout.js",
+      "sha256": "895950d8c04d763068c91c419602ce83047ff07e235d0f3cd7b99099b04cab1b",
+      "bytes": 3307
+    },
+    {
+      "path": "assets/scene.js",
+      "source": "next/assets/scene.js",
+      "sha256": "a670fb768b11cf15bc60442da3fa175e5966ce2a653135335e45b6df55c30941",
+      "bytes": 34211
+    },
+    {
+      "path": "proof.schema.json",
+      "source": "next/proof.schema.json",
+      "sha256": "1f9d32bf31cf4e64324c62f3da4d01aa45737516f32f1d1fc55e2b85cf5f87cb",
+      "bytes": 2454
+    },
+    {
+      "path": "vendor/three.module.min.js",
+      "source": "next/vendor/three.module.min.js",
+      "sha256": "3e690ac7d180b0aadf0891bea39eec643e29e2d3e75c99b18689518665f69ba6",
+      "bytes": 670681
+    },
+    {
+      "path": "vendor/THREE-LICENSE.txt",
+      "source": "next/vendor/THREE-LICENSE.txt",
+      "sha256": "852e0e8699169bf9f6fdc6bda3e682d078dcbc738b5d33e74df594721bff271d",
+      "bytes": 1081
+    },
+    {
+      "path": "data/verifrax-observatory.json",
+      "source": "data/verifrax-observatory.json",
+      "sha256": "e53f5b5495d225d86c796cea50747cf28a057bdfcd7fd2bdb9644423e34d644a",
+      "bytes": 59698
+    },
+    {
+      "path": "data/projection-receipt.json",
+      "source": "data/projection-receipt.json",
+      "sha256": "550f55a3bb490028b5c83fc3bd112c142da4e18bfb9584d5ab131f98e8cd33e2",
+      "bytes": 2014
+    },
+    {
+      "path": "data/projection-ledger.json",
+      "source": "data/projection-ledger.json",
+      "sha256": "ddd48606fd41339afb088a51df77163361cdcd3131c866acce3c742ce50d07d5",
+      "bytes": 2201
+    },
+    {
+      "path": "data/projection-attestation.json",
+      "source": "data/projection-attestation.json",
+      "sha256": "80b007bb73d7a3b8542d73a59093528a437b3e7196bde0d7b46d4b1a0483a312",
+      "bytes": 2319
+    },
+    {
+      "path": "data/projection-public-key.json",
+      "source": "data/projection-public-key.json",
+      "sha256": "539a19e218fba882611e92f1a23b8f678a92f7cce60e413f09eb33b7f2a677bc",
+      "bytes": 392
+    }
+  ]
+}

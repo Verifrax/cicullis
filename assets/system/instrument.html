@@ -1,0 +1,46 @@
+    <section class="instrument" id="instrument" aria-labelledby="instrument-title">
+      <nav class="system" id="system" aria-label="The hosts of the VERIFRAX system" hidden></nav>
+
+      <div class="instrument-grid">
+        <article class="card instrument-in" id="instrument-in">
+          <h2 id="instrument-title">{{title}}</h2>
+          <p class="instrument-lead" id="instrument-lead">{{lead}}</p>
+          <div class="controls" id="instrument-controls"></div>
+          <div class="progress-bar" id="progress-bar" hidden></div>
+          <p class="error" id="instrument-error" role="alert" hidden></p>
+        </article>
+
+        <div class="instrument-window" id="window" aria-hidden="true"></div>
+
+        <article class="card instrument-out" id="instrument-out">
+          <h2 id="result-title">{{result_title}}</h2>
+          <p id="result-empty">{{result_empty}}</p>
+          <div class="result" id="result" aria-live="polite" hidden></div>
+        </article>
+      </div>
+
+      <article class="card paid" id="paid" hidden></article>
+
+      <details class="card audit" id="audit">
+        <summary>Projection check</summary>
+        <p id="gate-summary"></p>
+        <ul class="checks" id="gate-checks"></ul>
+        <p class="fine">Pinned projection key: <span class="mono" id="key-fingerprint"></span></p>
+        <p class="fine" id="snapshot-line"></p>
+        <p class="fine">The picture is a derived projection drawn from a signed snapshot. It is not a truth source. Nothing this page reports depends on it.</p>
+      </details>
+
+      <noscript><p class="fine">{{noscript}}</p></noscript>
+
+      <canvas class="world" id="stage" tabindex="0" aria-label="The VERIFRAX system in three dimensions. It fills the window behind the page, and it is the same world on every host. Drag to turn. Hold Ctrl or Command and scroll to zoom."></canvas>
+      <div class="plan" id="plan" hidden></div>
+      <div class="labels" id="labels"></div>
+      <button class="mode" id="mode" type="button" data-mode="pending" aria-controls="audit"><span class="mode-dot" aria-hidden="true"></span><span id="mode-text">CHECKING</span></button>
+      <div class="inspector" id="inspector" role="status" hidden>
+        <button class="x" id="inspector-close" type="button" aria-label="Close">×</button>
+        <p class="tag" id="inspector-kind"></p>
+        <h3 id="inspector-name"></h3>
+        <p id="inspector-text"></p>
+        <div class="inspector-actions" id="inspector-actions"></div>
+      </div>
+    </section>

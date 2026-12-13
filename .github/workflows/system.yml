@@ -1,0 +1,27 @@
+name: system
+
+on:
+  pull_request:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  system:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: The kit, the records and the page, as files
+        run: node .surface/vendor/scripts/check-system.mjs --no-browser
+      - name: Install a browser, outside the repository
+        run: |
+          npm install --prefix "$RUNNER_TEMP/browser" playwright
+          "$RUNNER_TEMP/browser/node_modules/.bin/playwright" install chromium --with-deps
+      - name: The page itself, in a real browser
+        run: NODE_PATH="$RUNNER_TEMP/browser/node_modules" node .surface/vendor/scripts/check-system.mjs --require-browser
