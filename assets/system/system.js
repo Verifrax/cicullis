@@ -11,15 +11,17 @@
  *   2. runs the projection gate on the signed snapshot under data/
  *   3. draws the world from that snapshot, lit only as far as the gate allows, and marks where this host stands in it
  *   4. names the other hosts and the paid layer, both read from the signed snapshot and never typed here
+ *   5. says how to start, in the words of the one offer every surface repeats, and names the paid first step
+ *      once after the instrument has done something a visitor asked for
  *
- * Nothing is fetched from another host by this file.
+ * Nothing is fetched from another host by this file, and nothing about a visit is stored or sent anywhere.
  */
 import * as Proof from "./assets/proof.js";
 import { evaluateGate, FULL, SAFE, BLOCKED } from "./assets/gate.js";
 import { layout, expectedCensus, RADII } from "./assets/layout.js";
 
 export { Proof };
-export const VERSION = "1.0.0";
+export const VERSION = "1.1.0";
 
 const HERE = new URL("./", import.meta.url);
 const DATA_BASE = new URL("data/", HERE).href;
@@ -54,7 +56,7 @@ function h(tag, attrs, ...children) {
   return el;
 }
 
-const state = { host: null, gate: null, manifest: null, renderer: "none", rendererNote: "", here: null, report: null };
+const state = { host: null, gate: null, manifest: null, renderer: "none", rendererNote: "", here: null, report: null, offer: null, intake: null, mine: [], asked: false };
 const nullView = {
   plan: null, focus() {}, setInsets() {}, setMode() {}, setScan() {}, resetJourney() {}, select() {}, playJourney() {}, find: () => null,
   census: () => ({}), appearance: () => ({ mode: state.gate ? state.gate.mode : "pending", pads: [] })
@@ -201,17 +203,46 @@ function reveal() {
   const inPlace = wide() ? top >= pinned && top <= innerHeight * 0.55 : Math.abs(top - pinned) <= 24;
   if (!inPlace) target.scrollIntoView({ block: "start", behavior: reducedMotion ? "auto" : "smooth" });
 }
+/*
+ * The paid first step, named once under a result the visitor asked for.
+ * It is decided from what is on the page now: the host, its layer in the signed snapshot, and the offer.
+ * Nothing about the visit is stored on the device or sent anywhere. The link carries the host and the layer
+ * after the #, which no server receives, so the intake can say what the request is about.
+ */
+function askAddress(id, { layer = null, from = false } = {}) {
+  if (!state.intake) return null;
+  const parts = [`demo=${encodeURIComponent(id)}`];
+  if (layer) parts.push(`layer=${encodeURIComponent(layer)}`);
+  if (from && state.host) parts.push(`from=${encodeURIComponent(state.host.name)}`);
+  return `${state.intake.replace(/\/?$/, "/")}#${parts.join("&")}`;
+}
+const isIntake = () => { try { return Boolean(state.host && state.intake && new URL(state.intake).host === state.host.name); } catch { return false; } };
+function offerNext() {
+  const old = $("next-step");
+  if (old) old.remove();
+  const offer = state.offer;
+  if (!state.asked || !offer || !offer.after_use || !offer.pilot || !state.intake || $("result").hidden) return;
+  /* On the intake itself the visitor is already asking. */
+  if (isIntake()) return;
+  const layer = state.mine.length === 1 ? state.mine[0].id : null;
+  $("result").append(h("p", { class: "next-step", id: "next-step" }, offer.after_use.text, " ",
+    h("a", { href: askAddress(offer.pilot.id, { layer, from: true }), "data-ask": offer.pilot.id }, offer.after_use.action)));
+}
+
 /* The result card. report is the same outcome as plain data, for checks, agents and the curious. */
 function setResult(nodes, report = null, { quiet = false } = {}) {
   state.report = report;
+  state.asked = !quiet;
   $("result").replaceChildren(...[nodes].flat().filter(Boolean));
   $("result").hidden = false;
   $("result-empty").hidden = true;
+  offerNext();
   syncInsets(true);
   if (!quiet) reveal();
 }
 function clearResult() {
   state.report = null;
+  state.asked = false;
   $("result").replaceChildren();
   $("result").hidden = true;
   $("result-empty").hidden = false;
@@ -408,6 +439,21 @@ function renderSystem(manifest) {
   nav.hidden = false;
 }
 
+/*
+ * The offer: one file of commercial wording that every surface repeats, a byte copy of the root's.
+ * It is not signed data. It adds a plain sentence for each layer, how to start, and what paying does not buy.
+ * What a layer is called, which question it answers and where the intake is still come from the signed snapshot.
+ * It names no amount of money.
+ */
+async function readOffer() {
+  try {
+    const response = await fetch(new URL("offer.json", HERE), { cache: "no-cache" });
+    const listed = response.ok ? await response.json() : null;
+    if (listed && listed.schema === "verifrax.offer.v1" && Array.isArray(listed.steps) && listed.steps.length) return listed;
+  } catch { /* without the offer the paid layer is still named, as the signed snapshot names it */ }
+  return null;
+}
+
 /* The paid layer, as the signed snapshot names it. A host with a layer of its own shows that one; the others show all of them. */
 function renderPaid(manifest) {
   const products = Array.isArray(manifest.enterprise_products) ? manifest.enterprise_products.filter((p) => p.paid_layer) : [];
@@ -417,24 +463,43 @@ function renderPaid(manifest) {
   const box = $("paid");
   if (!products.length || !intake) return;
   const mine = me ? products.filter((p) => String(p.maps_to || "").split("+").map((part) => part.trim().toLowerCase()).includes(repoName(me.owner_repo))) : [];
-  const ask = (p) => `${intake.url.replace(/\/?$/, "/")}#demo=${encodeURIComponent(p.id)}`;
+  state.intake = intake.url;
+  state.mine = mine;
+  const offer = state.offer;
+  const plain = new Map(((offer && offer.layers) || []).map((layer) => [layer.id, layer.plain]));
+  const ask = (p) => askAddress(p.id);
+  const start = offer ? [
+    h("h3", { class: "start-title" }, "How to start"),
+    h("ol", { class: "steps", id: "steps" }, ...offer.steps.map((step) => h("li", { "data-step": step.id }, h("b", {}, step.name), h("span", {}, step.text)))),
+    offer.principle ? h("p", { class: "principle", id: "offer-principle" }, offer.principle) : null
+  ] : [];
+  const pilot = offer && offer.pilot
+    ? h("a", { class: "btn primary", id: "ask-pilot", href: askAddress(offer.pilot.id, { layer: mine.length === 1 ? mine[0].id : null, from: true }), "data-ask": offer.pilot.id }, (offer.after_use && offer.after_use.action) || "Ask for a pilot")
+    : null;
   if (mine.length) {
     box.replaceChildren(
       h("p", { class: "tag" }, "Paid layer"),
       ...mine.flatMap((p) => [
         h("h2", {}, p.name),
-        h("p", {}, p.buyer_outcome),
-        h("div", { class: "pick" }, h("a", { class: "btn primary", href: ask(p), "data-product": p.id }, p.cta || "Ask"))
+        plain.get(p.id) ? h("p", { class: "plain" }, plain.get(p.id)) : null,
+        h("p", { class: "question" }, p.buyer_outcome)
       ]),
-      h("p", { class: "fine" }, "What this page does for free stays free. The paid layer is the same function, run for an organisation."));
+      ...start,
+      h("div", { class: "pick" }, pilot, ...mine.map((p) => h("a", { class: pilot ? "btn ghost" : "btn primary", href: ask(p), "data-product": p.id }, offer ? "Ask for this layer" : (p.cta || "Ask")))),
+      h("p", { class: "fine", id: "offer-note" }, offer && offer.prices ? `${offer.prices} ` : "", "What this page does for free stays free. The paid layer is the same function, run for an organisation."));
   } else {
     box.replaceChildren(
       h("p", { class: "tag" }, "Paid layers of the system"),
       h("p", {}, "This surface is public and free. The system has ", String(products.length), " paid layers. Each opens at the intake."),
-      h("ul", { class: "paid-list" }, ...products.map((p) => h("li", {}, h("a", { href: ask(p), "data-product": p.id }, p.name)))));
+      h("ul", { class: "paid-list" }, ...products.map((p) => h("li", {},
+        h("a", { href: ask(p), "data-product": p.id }, p.name), plain.get(p.id) ? h("span", { class: "plain" }, plain.get(p.id)) : null))),
+      ...start,
+      pilot ? h("div", { class: "pick" }, pilot) : null,
+      offer && offer.prices ? h("p", { class: "fine", id: "offer-note" }, offer.prices) : null);
   }
   box.dataset.own = String(mine.length);
   box.hidden = false;
+  offerNext();
 }
 
 /* ---------- plan view: the same layout, drawn flat, when WebGL is not available ---------- */
@@ -637,6 +702,7 @@ export async function start(host) {
     standHere(manifest);
     /* The names of the other hosts and of the paid layer are taken from the snapshot only when its signature holds. */
     if (trusted) {
+      state.offer = await readOffer();
       renderSystem(manifest);
       renderPaid(manifest);
     }
@@ -645,7 +711,7 @@ export async function start(host) {
     $("plan").replaceChildren(h("p", { class: "plan-caption" }, "NO PROJECTION DATA COULD BE READ, SO NOTHING IS DRAWN. THE INSTRUMENT ON THIS PAGE STILL WORKS."));
     $("plan").hidden = false;
   }
-  release({ mode: gate.mode, trusted: Boolean(trusted), manifest: trusted ? manifest : null });
+  release({ mode: gate.mode, trusted: Boolean(trusted), manifest: trusted ? manifest : null, offer: trusted ? state.offer : null });
   syncInsets(true);
   document.documentElement.dataset.renderer = state.renderer;
   await instrument;
@@ -667,5 +733,8 @@ window.verifrax = Object.freeze({
   expected: () => (state.manifest ? expectedCensus(state.manifest) : null),
   appearance: () => view.appearance(),
   here: () => (state.here ? { kind: state.here.kind, name: state.here.name } : null),
-  result: () => (state.report ? JSON.parse(JSON.stringify(state.report)) : null)
+  result: () => (state.report ? JSON.parse(JSON.stringify(state.report)) : null),
+  /* true when the result on the page is one the visitor asked for */
+  asked: () => state.asked,
+  offer: () => (state.offer ? JSON.parse(JSON.stringify(state.offer)) : null)
 });

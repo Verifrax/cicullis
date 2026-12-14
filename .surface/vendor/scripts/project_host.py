@@ -51,6 +51,29 @@ def ensure_asset(dest_dir: Path, css: str):
 
 NO_INSTRUMENT = {"policy": "", "head": "", "body": ""}
 
+def entry_parts(cfg):
+    """Host-owned entry: what a reader gets here, said first.
+
+    A host may name an entry in surface.host.json: a headline, a promise and the readers it is for.
+    When it does, those words open the page, and the host's title and its statement of what it is
+    and is not move below the instrument, into a part of their own. Nothing is dropped: every word
+    the host states about its boundary stays on the page. Where the words stand is form and stays
+    here. The words are content and stay owned by the host repository.
+    A host without an entry projects exactly as before.
+    """
+    spec = cfg.get("entry")
+    if not spec:
+        return None
+    out = {}
+    for key, limit in (("headline", 80), ("promise", 260), ("audience", 160)):
+        value = spec.get(key)
+        if not isinstance(value, str) or not value.strip() or len(value) > limit or "<" in value or ">" in value:
+            raise SystemExit(f"entry.{key} must be plain words, at most {limit} characters")
+        out[key] = value.strip()
+    if re.search(r"[€$£¥]|\b(EUR|USD|GBP|CHF)\b|\d{4,}|\d[.,]\d{3}\b", " ".join(out.values())):
+        raise SystemExit("the entry names an amount of money: prices are given in a proposal, not published")
+    return out
+
 def instrument_parts(cfg, repo_root: Path):
     """Host-owned instrument.
 
@@ -89,7 +112,7 @@ def instrument_parts(cfg, repo_root: Path):
         "body": markup + "\n\n",
     }
 
-def render(cfg, surface_sha, instrument=NO_INSTRUMENT):
+def render(cfg, surface_sha, instrument=NO_INSTRUMENT, entry=None):
     host = cfg["host"]
     host_class = cfg["hostClass"]
     title = cfg["title"]
@@ -106,25 +129,46 @@ def render(cfg, surface_sha, instrument=NO_INSTRUMENT):
     rules = "\n".join(f"<li>{escape(item)}</li>" for item in CLASS_RULES[host_class])
     reading = "\n".join(f'<a class="pill" href="{escape(url)}">{escape(label)}</a>' for label, url in READING_ORDER)
     deploy_note = "Static public host." if deploy_mode == "static-root" else "Preview-only surface projection. Live host stays outside GitHub Pages."
+    if entry:
+        page_title = f'{entry["headline"].rstrip(".")} · {title}'
+        page_description = entry["promise"]
+        opening = f"""    <div class="kicker">VERIFRAX / {escape(role)}</div>
+    <h1>{escape(entry["headline"])}</h1>
+    <p class="lead">{escape(entry["promise"])}</p>
+    <p class="copy">{escape(entry["audience"])}</p>
+    <div class="rule"></div>
+"""
+        standing = f"""    <section class="card" id="standing" style="margin-top:28px">
+      <h2>{escape(title)}</h2>
+      <p>{escape(description)}</p>
+      <p class="note">{escape(ROOT_COPY[host_class])}</p>
+    </section>
+
+"""
+    else:
+        page_title = title
+        page_description = description
+        opening = f"""    <div class="kicker">VERIFRAX / {escape(role)}</div>
+    <h1>{escape(title)}</h1>
+    <p class="lead">{escape(description)}</p>
+    <p class="copy">{escape(ROOT_COPY[host_class])}</p>
+    <div class="rule"></div>
+"""
+        standing = ""
     return f"""<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-{instrument["policy"]}  <title>{escape(title)}</title>
-  <meta name="description" content="{escape(description)}">
+{instrument["policy"]}  <title>{escape(page_title)}</title>
+  <meta name="description" content="{escape(page_description)}">
   <link rel="canonical" href="{escape(host if host.endswith("/") else host + "/")}">
   <link rel="stylesheet" href="assets/surface.css">
 {instrument["head"]}</head>
 <body>
   <main class="wrap">
-    <div class="kicker">VERIFRAX / {escape(role)}</div>
-    <h1>{escape(title)}</h1>
-    <p class="lead">{escape(description)}</p>
-    <p class="copy">{escape(ROOT_COPY[host_class])}</p>
-    <div class="rule"></div>
-
-{instrument["body"]}    <section class="grid two">
+{opening}
+{instrument["body"]}{standing}    <section class="grid two">
       <article class="card">
         <h2>System map</h2>
         <ul class="list">
@@ -185,7 +229,7 @@ def main():
 
     out_dir.mkdir(parents=True, exist_ok=True)
     ensure_asset(out_dir, css)
-    html_doc = render(cfg, surface_sha, instrument_parts(cfg, repo_root))
+    html_doc = render(cfg, surface_sha, instrument_parts(cfg, repo_root), entry_parts(cfg))
     not_found = render(cfg, surface_sha).replace("<h1>", "<h1>404 — ", 1)
     (out_dir / "index.html").write_text(html_doc, encoding="utf-8")
     (out_dir / "404.html").write_text(not_found, encoding="utf-8")

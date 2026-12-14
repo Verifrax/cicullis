@@ -257,6 +257,19 @@ body.dragging .instrument-in { border-color: var(--accent-2); }
 .instrument .paid .pick { margin-top: 14px; }
 .instrument .paid-list { margin-top: 10px; display: grid; gap: 6px; }
 .instrument .paid-list a { color: var(--accent-2); font-size: 15px; }
+.instrument .paid-list .plain { display: block; color: var(--soft); font-size: 13.5px; line-height: 1.4; }
+.instrument .paid .plain { color: var(--text); font-size: 16px; font-weight: 650; line-height: 1.35; }
+.instrument .paid .question { font-size: 13.5px; color: var(--dim); }
+.instrument .paid .start-title { margin: 18px 0 0; font: 600 10px/1.2 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--soft); }
+.instrument .paid .steps { margin: 8px 0 0; padding: 0; list-style: none; counter-reset: step; }
+.instrument .paid .steps li { position: relative; padding: 9px 0 9px 34px; border-top: 1px solid var(--border); color: var(--soft); font-size: 14px; line-height: 1.45; counter-increment: step; }
+.instrument .paid .steps li:first-child { border-top: 0; }
+.instrument .paid .steps li::before { content: counter(step); position: absolute; left: 0; top: 10px; width: 22px; height: 22px; border-radius: 50%; background: var(--accent); color: #04121c; font: 700 11px/22px var(--mono); text-align: center; }
+.instrument .paid .steps b { display: block; color: var(--text); font-weight: 650; }
+.instrument .paid .principle { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); color: var(--text); font-size: 14px; }
+.instrument .paid .pick { display: flex; flex-wrap: wrap; gap: 10px; }
+.instrument .next-step { margin-top: 16px; padding: 12px 14px; border: 1px solid rgba(115, 208, 255, 0.45); border-radius: 12px; background: rgba(11, 18, 32, 0.72); font-size: 14px; line-height: 1.45; color: var(--soft); }
+.instrument .next-step a { color: var(--accent-2); font-weight: 650; white-space: nowrap; }
 
 /* ---------- how this page checks itself ---------- */
 .instrument .audit { margin-top: 22px; }

@@ -6,8 +6,8 @@
   "files": [
     {
       "path": "VENDORED.json",
-      "sha256": "7d6541d4d32edb7ee6784b653e2f5aa57954c8042ae77cfa352fcf17bc85391c",
-      "bytes": 2750
+      "sha256": "d50bbbcac7816d88619324292277114ebdb086d23ed3b0092a53dc54689dec3f",
+      "bytes": 2961
     },
     {
       "path": "assets/gate.js",
@@ -60,19 +60,24 @@
       "bytes": 2518
     },
     {
+      "path": "offer.json",
+      "sha256": "82c3f9ae435e9250296db773542aa23e8fbd034792d4950c6c459644ddcd21a0",
+      "bytes": 2770
+    },
+    {
       "path": "proof.schema.json",
       "sha256": "1f9d32bf31cf4e64324c62f3da4d01aa45737516f32f1d1fc55e2b85cf5f87cb",
       "bytes": 2454
     },
     {
       "path": "system.css",
-      "sha256": "eebd10c15dc0797b7452b8bc19c33b6d99505be602bf3e95878e67436c6ae0f8",
-      "bytes": 19774
+      "sha256": "15b3d9c76d1f373414543c8ef9540acdb0317111a0cabdf6d49ce05c9f209cd4",
+      "bytes": 21423
     },
     {
       "path": "system.js",
-      "sha256": "8baa32321028e815507788b9c0b3eb0660f85289146d378c28c1dddf2c2a22c7",
-      "bytes": 33524
+      "sha256": "b4ffbb233c8b94e6aafc1073fb9dc9132113dad47c0bdc2d4a6f59249faf6afe",
+      "bytes": 37723
     },
     {
       "path": "vendor/THREE-LICENSE.txt",

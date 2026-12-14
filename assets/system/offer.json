@@ -1,0 +1,41 @@
+{
+  "schema": "verifrax.offer.v1",
+  "boundary": "Commercial wording by the owner of VERIFRAX. It is not part of the signed projection and decides nothing about what the system holds to be true.",
+  "strap": "Open source · free to try · no account",
+  "promise": "Seal what your software or AI agent produced. Anyone can check it was not changed. The full system also shows who allowed it and what ran.",
+  "audiences": [
+    { "id": "builder", "label": "I build", "text": "Seal what your pipeline or agent produces. One file, no dependencies." },
+    { "id": "auditor", "label": "I audit", "text": "Check the evidence yourself. You do not have to trust this page, or us." },
+    { "id": "buyer", "label": "I buy", "text": "Answer what customers, insurers and regulators ask about automated work." }
+  ],
+  "steps": [
+    { "id": "free", "name": "Try it free", "text": "Seal a file, verify a proof, read every published record and the public source. No account and no time limit." },
+    { "id": "pilot", "name": "Run a pilot", "text": "We set up one workflow of yours so that every run leaves a proof. Fixed scope and a fixed price, agreed before it starts." },
+    { "id": "contract", "name": "Sign a contract", "text": "The layers you need, or the full system, on an annual contract. You get a written proposal first." }
+  ],
+  "layers": [
+    { "id": "authority-governance", "plain": "Show who was allowed to approve each action, and within what limits." },
+    { "id": "deterministic-workflow", "plain": "Keep a receipt of what ran, and under whose authority." },
+    { "id": "ci-governance", "plain": "Show which changes were allowed through, and which rule stopped the rest." },
+    { "id": "verification-platform", "plain": "Let anyone verify the result, and build that check into your own systems." },
+    { "id": "artifact-certification", "plain": "Certify what you ship, and keep a reference others can cite." }
+  ],
+  "pilot": {
+    "id": "pilot",
+    "name": "Pilot",
+    "summary": "One workflow of yours, fixed scope, fixed price."
+  },
+  "full_system": {
+    "id": "full-system",
+    "name": "VERIFRAX full system",
+    "summary": "All five layers under one contract.",
+    "includes": ["authority-governance", "deterministic-workflow", "ci-governance", "verification-platform", "artifact-certification"]
+  },
+  "after_use": {
+    "text": "That was the free tool, and it stays free. To have this run across your own organisation, start with a pilot.",
+    "action": "Ask for a pilot"
+  },
+  "principle": "Paying buys control and service above the public system. It never buys a different verdict: verification stays public.",
+  "prices": "Prices come in a written proposal, before you commit to anything.",
+  "request": "https://apply.verifrax.net/"
+}
