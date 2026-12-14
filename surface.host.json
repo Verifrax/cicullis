@@ -5,6 +5,11 @@
   "role": "enforcement",
   "title": "CICULLIS Enforcement Surface",
   "description": "Enforcement reference surface for the VERIFRAX public perimeter. This surface publishes enforcement reference only. It does not publish proof, determine verification truth, issue authority, execute runtime, or accept intake.",
+  "entry": {
+    "headline": "Decide what may pass your pipeline.",
+    "promise": "The gate stops a change that breaks its rules and says why with an exit code. Look up a code, read the default profile, and put the gate in your own repository. Free.",
+    "audience": "For engineering teams that must show which changes were allowed and which were stopped."
+  },
   "deployMode": "static-root",
   "adjacentHosts": {
     "Root": "https://www.verifrax.net",

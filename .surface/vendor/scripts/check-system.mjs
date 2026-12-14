@@ -14,6 +14,9 @@
  *   3. the page carries the shared skeleton, one module, one policy, and runs nothing from anywhere else
  *   4. in a browser: the world fills the window with no frame, the page floats in it, the system and the paid layer
  *      are read from the signed snapshot, and the instrument stays usable without WebGL and without the snapshot
+ *   5. the commercial words: the page opens with what a reader gets and keeps what the host is and is not below its
+ *      instrument; how to start is the one offer, word for word, with no amount of money; the paid first step is named
+ *      once under a result the visitor asked for, and nothing about the visit is stored
  * A host adds what only it can know, its own function, in scripts/check-host.mjs.
  */
 import { createHash } from "node:crypto";
@@ -29,6 +32,9 @@ const root = resolve(args.find((a) => !a.startsWith("--")) || process.cwd());
 
 let passed = 0;
 const failures = [];
+/* An amount of money, however it is written. Nothing commercial on a host may match it. */
+const MONEY = /[€$£¥]|\b(EUR|USD|GBP|CHF)\b|\b\d{1,3}(?:[.,]\d{3})+\b|\b\d{4,}\b/;
+
 function ok(name, condition, detail = "") {
   if (condition) passed += 1;
   else failures.push(detail ? `${name} (${detail})` : name);
@@ -81,7 +87,15 @@ async function checkFiles() {
     if (!data || sha256(data) !== entry.sha256) drift.push(entry.path);
   }
   ok("every world file is byte for byte the pinned one", drift.length === 0, drift.join(", "));
-  ok("the pin covers the world and the signed snapshot", [...WORLD, ...DATA.map((f) => `data/${f}`)].every((f) => vendored.files.some((x) => x.path === f)));
+  ok("the pin covers the world, the signed snapshot and the offer", [...WORLD, ...DATA.map((f) => `data/${f}`), "offer.json"].every((f) => vendored.files.some((x) => x.path === f)));
+  const offerText = await text(`${KIT}/offer.json`);
+  const offer = JSON.parse(offerText);
+  const snapshot = await json(`${KIT}/data/verifrax-observatory.json`);
+  const paidLayers = (snapshot.enterprise_products || []).filter((p) => p.paid_layer).map((p) => p.id).sort();
+  ok("the offer is the root's, says it is commercial wording, and names no amount of money",
+    offer.schema === "verifrax.offer.v1" && /not part of the signed projection/.test(offer.boundary || "") && !MONEY.test(offerText), (MONEY.exec(offerText) || [""])[0]);
+  ok("the offer describes exactly the paid layers of the signed snapshot, and starts with something free",
+    same((offer.layers || []).map((l) => l.id).sort(), paidLayers) && same([...((offer.full_system || {}).includes || [])].sort(), paidLayers) && (offer.steps || [])[0].id === "free" && Boolean(offer.pilot && offer.pilot.id));
   const pinned = (await text(".surface/SURFACE_SHA")).trim();
   ok("the host records which commit of the surface it vendors", /^[0-9a-f]{40}$/.test(pinned), pinned);
   const sync = await text("scripts/sync-surface.sh");
@@ -125,6 +139,18 @@ async function checkFiles() {
   ok("the host says what its instrument is for, in words that need no script", ["instrument-title", "instrument-lead", "result-empty"].every((id) => new RegExp(`id="${id}">[^<]{3,}<`).test(markup)) && /<noscript><p class="fine">[^<]{10,}<\/p><\/noscript>/.test(markup));
   const missing = await text("404.html");
   ok("the page for an unpublished address runs nothing and draws nothing", !/<script\b|<canvas\b/.test(missing));
+  const entry = cfg.entry || null;
+  const plain = (fragment) => fragment.replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/&#x27;/g, "'").replace(/&quot;/g, '"').trim();
+  const first = (pattern, source = html) => plain((pattern.exec(source) || ["", ""])[1]);
+  ok("the host states an entry: what a reader gets, the promise, and whom it is for", Boolean(entry) && ["headline", "promise", "audience"].every((k) => typeof entry[k] === "string" && entry[k].length > 8));
+  if (entry) {
+    ok("the page opens with the entry, word for word", first(/<h1>([\s\S]*?)<\/h1>/) === entry.headline && first(/<p class="lead">([\s\S]*?)<\/p>/) === entry.promise && first(/<p class="copy">([\s\S]*?)<\/p>/) === entry.audience);
+    const standing = (/<section class="card" id="standing"[\s\S]*?<\/section>/.exec(html) || [""])[0];
+    ok("what the host is and is not stays on the page, below the instrument, word for word",
+      html.indexOf('id="standing"') > html.indexOf('id="instrument"') && first(/<h2>([\s\S]*?)<\/h2>/, standing) === cfg.title && first(/<p>([\s\S]*?)<\/p>/, standing) === cfg.description);
+    ok("the entry names no amount of money", !MONEY.test(`${entry.headline} ${entry.promise} ${entry.audience}`));
+    ok("the unpublished-address page keeps the host's plain title", first(/<h1>([\s\S]*?)<\/h1>/, missing) === `404 — ${cfg.title}`);
+  }
   const module = await text("assets/instrument/host.js");
   const imports = [...module.matchAll(/(?:^|\n)\s*import\s[^;]*?from\s+"([^"]+)"/g), ...module.matchAll(/\bimport\(\s*"([^"]+)"\s*\)/g)].map((m) => m[1]);
   ok("the host module imports the kit and only files beside it", imports.includes("../system/system.js") && imports.every((i) => i === "../system/system.js" || /^\.\/[a-z0-9._/-]+$/.test(i)), imports.join(", "));
@@ -173,6 +199,7 @@ async function checkBrowser(chromium, { cfg }) {
   const me = manifest.hosts.find((x) => x.host === hostName);
   const owner = me ? me.owner_repo.split("/").pop().toLowerCase() : "";
   const mine = manifest.enterprise_products.filter((p) => String(p.maps_to).split("+").map((s) => s.trim().toLowerCase()).includes(owner));
+  const offer = await json(`${KIT}/offer.json`);
   const { server, base } = await serve();
   const browser = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
   const ready = (page) => page.waitForFunction(() => document.documentElement.dataset.ready === "true", null, { timeout: 90000 });
@@ -235,6 +262,11 @@ async function checkBrowser(chromium, { cfg }) {
           systemHidden: document.getElementById("system").hidden,
           paidHidden: document.getElementById("paid").hidden,
           paid: [...document.querySelectorAll("#paid a[data-product]")].map((a) => [a.dataset.product, a.getAttribute("href")]),
+          steps: [...document.querySelectorAll("#paid #steps li")].map((li) => [li.dataset.step, li.querySelector("b").textContent, li.querySelector("span").textContent]),
+          principle: (document.getElementById("offer-principle") || {}).textContent || "",
+          pilot: (document.getElementById("ask-pilot") || { getAttribute: () => null }).getAttribute("href"),
+          paidText: document.getElementById("paid").innerText,
+          plain: [...document.querySelectorAll("#paid .plain")].map((el) => el.textContent),
           title: document.getElementById("instrument-title").textContent, error: document.getElementById("instrument-error").hidden
         };
       });
@@ -251,9 +283,30 @@ async function checkBrowser(chromium, { cfg }) {
       const wanted = (mine.length ? mine : manifest.enterprise_products).map((p) => p.id);
       ok(`${at}: the paid layer is the one the signed snapshot names, and it opens at the intake`,
         !seen.paidHidden && same(seen.paid.map((p) => p[0]), wanted) && seen.paid.every((p) => p[1] === `https://apply.verifrax.net/#demo=${p[0]}`), JSON.stringify(seen.paid));
+      const layer = mine.length === 1 ? `&layer=${mine[0].id}` : "";
+      ok(`${at}: the paid card says how to start, as the one offer states it, and what paying does not buy`,
+        same(seen.steps, offer.steps.map((x) => [x.id, x.name, x.text])) && seen.principle === offer.principle);
+      ok(`${at}: each paid layer shown has its plain sentence, and no amount of money appears`,
+        same(seen.plain, (mine.length ? mine : manifest.enterprise_products.filter((p) => p.paid_layer)).map((p) => offer.layers.find((l) => l.id === p.id).plain)) && !MONEY.test(seen.paidText), (MONEY.exec(seen.paidText) || [""])[0]);
+      ok(`${at}: the pilot is asked for at the intake, and the link says which host and layer it is about`,
+        seen.pilot === `https://apply.verifrax.net/#demo=${offer.pilot.id}${layer}&from=${hostName}`, String(seen.pilot));
       if (!hostCheck.answer) ok(`${at}: the page asks no other address for anything`, outside.length === 0, outside.slice(0, 3).join(", "));
       else ok(`${at}: the page asks only the addresses its own check answers`, outside.length === 0, outside.slice(0, 3).join(", "));
       if (hostCheck.check) await hostCheck.check({ page, ok, at, wide, base, root, hostName });
+      const after = await page.evaluate(() => {
+        const next = document.getElementById("next-step");
+        let kept = document.cookie.length;
+        try { kept += localStorage.length + sessionStorage.length; } catch { /* storage is off: nothing can have been kept */ }
+        return { result: Boolean(window.verifrax.result()), asked: window.verifrax.asked(), count: document.querySelectorAll(".next-step").length,
+          text: next ? next.textContent : "", href: next ? next.querySelector("a").getAttribute("href") : null, inside: Boolean(next && next.closest("#result")), kept };
+      });
+      /* The intake does not offer its own visitor a pilot: that visitor is already asking. */
+      const intakeHost = (manifest.hosts.find((x) => x.role === "intake") || {}).host;
+      ok(`${at}: the paid first step is named under a result the visitor asked for, once, and not otherwise`,
+        after.result && after.asked && hostName !== intakeHost
+          ? after.count === 1 && after.inside && after.text.includes(offer.after_use.text) && after.href === `https://apply.verifrax.net/#demo=${offer.pilot.id}${layer}&from=${hostName}`
+          : after.count === 0, JSON.stringify(after));
+      ok(`${at}: nothing about the visit was stored on the device`, after.kept === 0, String(after.kept));
       ok(`${at}: the page raises no error`, problems.length === 0, problems.slice(0, 2).join(" | "));
       await page.click("#mode");
       ok(`${at}: the projection badge opens the projection check`, await page.evaluate(() => document.getElementById("audit").open && document.getElementById("key-fingerprint").textContent.length === 64 && document.querySelectorAll("#gate-checks li").length >= 10));

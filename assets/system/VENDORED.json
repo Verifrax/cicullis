@@ -1,8 +1,8 @@
 {
   "schema": "verifrax.vendored.v1",
   "source_repository": "Verifrax/VERIFRAX-WWW",
-  "source_commit": "dc09284ed98c9f20979f2dc373d221f5d56e316f",
-  "rule": "Byte-identical copies of the world that www.verifrax.net draws. Change them there, then copy again and update this list.",
+  "source_commit": "0482c28b42280e968becafa5c8ea9cd37f816070",
+  "rule": "Byte-identical copies of the world that www.verifrax.net draws and of the one offer it states. Change them there, then copy again and update this list.",
   "files": [
     {
       "path": "assets/proof.js",
@@ -75,6 +75,12 @@
       "source": "data/projection-public-key.json",
       "sha256": "539a19e218fba882611e92f1a23b8f678a92f7cce60e413f09eb33b7f2a677bc",
       "bytes": 392
+    },
+    {
+      "path": "offer.json",
+      "source": "next/offer.json",
+      "sha256": "82c3f9ae435e9250296db773542aa23e8fbd034792d4950c6c459644ddcd21a0",
+      "bytes": 2770
     }
   ]
 }

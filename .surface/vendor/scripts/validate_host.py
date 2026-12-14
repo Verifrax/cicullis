@@ -33,6 +33,8 @@ SELF_KEYS = {
     "surface_name",
     "surface_title",
     "surface_description",
+    "promise",
+    "audience",
 }
 
 IGNORE_KEYS = {
