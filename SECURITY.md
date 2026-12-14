@@ -9,7 +9,7 @@ Security fixes, when issued, are applied to the latest release and `main`.
 
 Report security issues privately.
 
-- Email: contact@speedkit.eu
+- Email: security@verifrax.net
 - Include:
   - affected version / commit SHA
   - reproduction steps / PoC (minimal)
